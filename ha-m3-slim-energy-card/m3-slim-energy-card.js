@@ -177,16 +177,16 @@ class M3SlimEnergyCard extends HTMLElement {
       .filter(Boolean).join(" ") : "";
     // fill: sun = share of peak, battery = state of charge, everything else = share of the biggest value
     let frac = 0;
-    if (!isNaN(kw) && Math.abs(kw) > (c.threshold ?? 0.005) && maxAbs > 0) {
+    if (c.type === "battery" && !isNaN(soc)) frac = soc / 100; // always, however low or idle
+    else if (!isNaN(kw) && Math.abs(kw) > (c.threshold ?? 0.005) && maxAbs > 0) {
       if (c.type === "solar" && c.peak_kw > 0 && unit === "kW") frac = Math.abs(kw) / c.peak_kw;
-      else if (c.type === "battery" && !isNaN(soc)) frac = soc / 100;
       else frac = Math.abs(kw) / maxAbs;
     }
     frac = Math.max(0, Math.min(1, frac));
     return {
       num, u, color, icon: c.icon || typeIcon(T), color2: T.color,
       name: c.name || T.label,
-      fill: frac >= 0.25 ? `width:${(frac * 100).toFixed(1)}%;background:color-mix(in srgb,${T.color} 16%,transparent)` : "",
+      fill: frac >= 0.25 || c.type === "battery" ? `width:${(frac * 100).toFixed(1)}%;background:color-mix(in srgb,${T.color} 16%,transparent)` : "",
       // tiles have ~65px for text: one part per line; rows have room for one joined line
       parts: [socText, daily, price, temps].filter(Boolean),
     };

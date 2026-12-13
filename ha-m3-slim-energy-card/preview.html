@@ -88,7 +88,7 @@
   const st = (state, unit) => ({ state: String(state), attributes: { unit_of_measurement: unit } });
   const hass = { states: {
     "sensor.solar": st(4930, "W"), "sensor.solar_day": st(21.4, "kWh"), "sensor.solar2": st(2.0, "kW"), "sensor.solar2_day": st(10, "kWh"),
-    "sensor.bat": st(830, "W"), "sensor.soc": st(92, "%"), "sensor.bat_day": st(8.4, "kWh"),
+    "sensor.bat": st(830, "W"), "sensor.soc": st(12, "%"), "sensor.bat_day": st(8.4, "kWh"),
     "sensor.grid": st(-0.01, "kW"), "sensor.grid_day": st(4.2), "sensor.price": st(0.28, "€/kWh"),
     "sensor.house": st(6.09, "kW"), "sensor.house_day": st(28.7, "kWh"),
     "sensor.heat": st(0.66, "kW"), "sensor.heat_day": st(9.3, "kWh"), "sensor.flow": st(34.6, "°C"), "sensor.dhw": st(48.2, "°C"),

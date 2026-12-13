@@ -14,7 +14,7 @@ Two layouts:
 ## Features
 - One tile or row per device: an icon well in the source colour, live power in kW, and state of charge / daily energy / grid price as a second line.
 - The value is coloured by direction: green producing or exporting, red consuming or charging. Configurable per device and invertible.
-- A fill bar behind the tile shows magnitude: solar as the share of `peak_kw`, battery as its state of charge, every other device as the share of the largest value on the card.
+- A fill bar behind the tile shows magnitude: solar as the share of `peak_kw`, battery as its state of charge (always shown, however low), every other device as the share of the largest value on the card.
 - Header with the icon swatch, title, a subtitle (source count and grid price) and the home consumption on the right. Can be switched off.
 - Visual editor: drag to reorder, copy, remove, switch devices off, pick the layout. Only fields that fit the device type are shown.
 - Standard `mdi:` icon per type (sun, battery, tower, house, heat pump, car); override with any `mdi:` icon or emoji.
