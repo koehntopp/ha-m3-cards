@@ -183,8 +183,13 @@ class M3SlimEnergyCard extends HTMLElement {
       else frac = Math.abs(kw) / maxAbs;
     }
     frac = Math.max(0, Math.min(1, frac));
+    // the battery glyph follows the state of charge, so the icon never lies about the fill level
+    const lvl = Math.floor(soc / 10) * 10;
+    const socIcon = c.type === "battery" && !isNaN(soc)
+      ? lvl >= 100 ? "mdi:battery" : lvl > 0 ? `mdi:battery-${lvl}` : "mdi:battery-outline"
+      : "";
     return {
-      num, u, color, icon: c.icon || typeIcon(T), color2: T.color,
+      num, u, color, icon: c.icon || socIcon || typeIcon(T), color2: T.color,
       name: c.name || T.label,
       fill: frac >= 0.25 || c.type === "battery" ? `width:${(frac * 100).toFixed(1)}%;background:color-mix(in srgb,${T.color} 16%,transparent)` : "",
       // tiles have ~65px for text: one part per line; rows have room for one joined line
