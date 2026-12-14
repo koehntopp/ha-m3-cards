@@ -149,7 +149,7 @@ class M3SlimEnergyCard extends HTMLElement {
   }
 
   // everything an item shows, so build and update share one source
-  _data(c, maxAbs) {
+  _data(c) {
     const [kw, unit] = this._sum([c.entity, c.entity_2]);
     const T = TYPES[c.type] || TYPES.other;
     let num = "n/a", u = "", color = "";
@@ -175,13 +175,10 @@ class M3SlimEnergyCard extends HTMLElement {
     const temps = c.type === "heatpump" ? [[c.flow_temp_entity, "mdi:radiator"], [c.water_temp_entity, "mdi:water-boiler"]]
       .map(([id, icon]) => { const [t] = this._num(id); return isNaN(t) ? "" : `<ha-icon class="ti" icon="${icon}"></ha-icon>${Math.round(t)}°`; })
       .filter(Boolean).join(" ") : "";
-    // fill: sun = share of peak, battery = state of charge, everything else = share of the biggest value
+    // only two things deserve a fill: sun = share of its peak, battery = state of charge
     let frac = 0;
     if (c.type === "battery" && !isNaN(soc)) frac = soc / 100; // always, however low or idle
-    else if (!isNaN(kw) && Math.abs(kw) > (c.threshold ?? 0.005) && maxAbs > 0) {
-      if (c.type === "solar" && c.peak_kw > 0 && unit === "kW") frac = Math.abs(kw) / c.peak_kw;
-      else frac = Math.abs(kw) / maxAbs;
-    }
+    else if (c.type === "solar" && !isNaN(kw) && unit === "kW" && c.peak_kw > 0 && Math.abs(kw) > (c.threshold ?? 0.005)) frac = Math.abs(kw) / c.peak_kw;
     frac = Math.max(0, Math.min(1, frac));
     // the battery glyph follows the state of charge, so the icon never lies about the fill level
     const lvl = Math.floor(soc / 10) * 10;
@@ -191,7 +188,7 @@ class M3SlimEnergyCard extends HTMLElement {
     return {
       num, u, color, icon: c.icon || socIcon || typeIcon(T), color2: T.color,
       name: c.name || T.label,
-      fill: frac >= 0.25 || c.type === "battery" ? `width:${(frac * 100).toFixed(1)}%;background:color-mix(in srgb,${T.color} 16%,transparent)` : "",
+      fill: frac > 0 ? `width:${(frac * 100).toFixed(1)}%;background:color-mix(in srgb,${T.color} 16%,transparent)` : "",
       // tiles have ~65px for text: one part per line; rows have room for one joined line
       parts: [socText, daily, price, temps].filter(Boolean),
     };
@@ -243,10 +240,8 @@ class M3SlimEnergyCard extends HTMLElement {
       this._build(fields, rows);
       this._nodes = [...this._card.querySelectorAll(".it")];
     }
-    const values = fields.map((f) => this._sum([f.entity, f.entity_2])[0]);
-    const maxAbs = Math.max(...values.map(Math.abs).filter((v) => !isNaN(v)), 0);
     this._nodes.forEach((el, i) => {
-      const d = this._data(fields[i], maxAbs);
+      const d = this._data(fields[i]);
       el.className = `it ${d.color}`;
       el.querySelector(".well").innerHTML = iconHtml(d.icon);
       el.querySelector(".fill").setAttribute("style", d.fill);
